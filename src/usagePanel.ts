@@ -188,32 +188,7 @@ body {
         ${t('pricingUnit')} <span id="priceDate"></span>
       </p>
       <table class="price-table">
-        <thead>
-          <tr>
-            <th>${t('pricingHModel')}</th>
-            <th style="text-align:right">${t('pricingHInputCache')}</th>
-            <th style="text-align:right">${t('pricingHInput')}</th>
-            <th style="text-align:right">${t('pricingHOutput')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><div class="model-label">DeepSeek-V4-Flash</div><div class="model-alias">deepseek-v4-flash</div></td>
-            <td class="price-num" style="text-align:right">¥0.02</td>
-            <td class="price-num" style="text-align:right">¥1</td>
-            <td class="price-num" style="text-align:right">¥2</td>
-          </tr>
-          <tr>
-            <td>
-              <div class="model-label">DeepSeek-V4-Pro</div>
-              <div class="model-alias">deepseek-v4-pro</div>
-              <div class="note">${t('pricingProNote')}</div>
-            </td>
-            <td class="price-num" style="text-align:right">¥0.025</td>
-            <td class="price-num" style="text-align:right">¥3 <span class="ori">¥12</span></td>
-            <td class="price-num" style="text-align:right">¥6 <span class="ori">¥24</span></td>
-          </tr>
-        </tbody>
+        ${this._buildPricingTableHtml20260817()}
       </table>
       <p style="font-size:11px;color:var(--vscode-descriptionForeground);margin-top:10px;line-height:1.5;">
         ${t('pricingFootnote')}<br>
@@ -308,5 +283,110 @@ body {
 </script>
 </body>
 </html>`;
+  }
+
+  /**
+   * 定价表（日期检测版）：2026-08-17（含）之后使用官方最新价格表，之前使用旧价格表。
+   * 方法名包含 20260817，便于识别切换日期。
+   */
+  private _buildPricingTableHtml20260817(): string {
+    const now = new Date();
+    const today = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    const useNewPricing = today >= '20260817';
+
+    if (!useNewPricing) {
+      // ── 旧价格表（2026-08-17 之前）──
+      return `
+        <thead>
+          <tr>
+            <th>${t('pricingHModel')}</th>
+            <th style="text-align:right">${t('pricingHInputCache')}</th>
+            <th style="text-align:right">${t('pricingHInput')}</th>
+            <th style="text-align:right">${t('pricingHOutput')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="model-label">DeepSeek-V4-Flash</div><div class="model-alias">deepseek-v4-flash</div></td>
+            <td class="price-num" style="text-align:right">¥0.02</td>
+            <td class="price-num" style="text-align:right">¥1</td>
+            <td class="price-num" style="text-align:right">¥2</td>
+          </tr>
+          <tr>
+            <td>
+              <div class="model-label">DeepSeek-V4-Pro</div>
+              <div class="model-alias">deepseek-v4-pro</div>
+              <div class="note">${t('pricingProNote')}</div>
+            </td>
+            <td class="price-num" style="text-align:right">¥0.025</td>
+            <td class="price-num" style="text-align:right">¥3 <span class="ori">¥12</span></td>
+            <td class="price-num" style="text-align:right">¥6 <span class="ori">¥24</span></td>
+          </tr>
+        </tbody>`;
+    }
+
+    // ── 新版价格表（2026-08-17 起，官方最新，百万 tokens）──
+    // 每个价格单元格显示两行：空闲时段 / 高峰时段
+    const priceCell = (offPeak: string, peak: string) => `
+            <div class="price-num" style="text-align:right">
+              <div>${t('pricingOffPeakLabel')} ¥${offPeak}</div>
+              <div>${t('pricingPeakLabel')} ¥${peak}</div>
+            </div>`;
+    const flash = priceCell('0.05', '0.10');
+    const flashInputMiss = priceCell('1.5', '3.0');
+    const flashOutput = priceCell('4.5', '9.0');
+    const pro = priceCell('0.15', '0.30');
+    const proInputMiss = priceCell('4.5', '9.0');
+    const proOutput = priceCell('13.5', '27.0');
+    const vision = priceCell('0.05', '0.10');
+    const visionInputMiss = priceCell('1.5', '3.0');
+    const visionOutput = priceCell('4.5', '9.0');
+
+    return `
+        <thead>
+          <tr>
+            <th>${t('pricingHModel')}</th>
+            <th style="text-align:right">${t('pricingHInputCache')}</th>
+            <th style="text-align:right">${t('pricingHInputMiss')}</th>
+            <th style="text-align:right">${t('pricingHOutput')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="model-label">DeepSeek-V4-Flash</div>
+              <div class="model-alias">deepseek-v4-flash</div>
+              <div class="note">DeepSeek-V4-Flash-0731</div>
+            </td>
+            ${flash}
+            ${flashInputMiss}
+            ${flashOutput}
+          </tr>
+          <tr>
+            <td>
+              <div class="model-label">DeepSeek-V4-Pro</div>
+              <div class="model-alias">deepseek-v4-pro</div>
+              <div class="note">DeepSeek-V4-Pro-0813</div>
+            </td>
+            ${pro}
+            ${proInputMiss}
+            ${proOutput}
+          </tr>
+          <tr>
+            <td>
+              <div class="model-label">DeepSeek-V4-Flash-Vision</div>
+              <div class="model-alias">deepseek-v4-flash-vision-exp</div>
+              <div class="note">${t('pricingVisionNote')}</div>
+            </td>
+            ${vision}
+            ${visionInputMiss}
+            ${visionOutput}
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="note" style="padding-top:8px;">${t('pricingPeakHoursNote')}</td>
+          </tr>
+        </tfoot>`;
   }
 }
